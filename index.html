@@ -18,9 +18,69 @@
   #cross {
     position: fixed; top: 50%; left: 50%; width: 6px; height: 6px;
     margin: -3px 0 0 -3px; background: #fff; border-radius: 50%;
-    opacity: 0.8; display: none; pointer-events: none;
+    opacity: 0.8; display: none; pointer-events: none; z-index: 4;
   }
-  /* Dokunmatik kontroller */
+  #prompt {
+    position: fixed; left: 50%; top: 58%; transform: translateX(-50%);
+    z-index: 6; display: none; color: #fff; background: rgba(0,0,0,0.5);
+    padding: 8px 16px; border-radius: 10px; font-size: 16px; pointer-events: none;
+    text-align: center;
+  }
+  #toast {
+    position: fixed; left: 50%; top: 16%; transform: translateX(-50%);
+    z-index: 30; color: #fff; background: rgba(40,120,40,0.9);
+    padding: 8px 18px; border-radius: 10px; font-size: 18px; font-weight: bold;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none; text-align: center;
+    max-width: 80%;
+  }
+  #btnBag {
+    position: fixed; top: 14px; right: 14px; z-index: 8; display: none;
+    width: 64px; height: 64px; border-radius: 14px;
+    background: rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.6);
+    color: #fff; font-size: 13px; font-weight: bold;
+    align-items: center; justify-content: center; text-align: center;
+    cursor: pointer; touch-action: none;
+  }
+  #bag {
+    position: fixed; inset: 0; z-index: 20; display: none;
+    background: rgba(0,0,0,0.65); align-items: center; justify-content: center;
+    touch-action: none;
+  }
+  #bagBox {
+    background: rgba(30,30,36,0.97); color: #fff; border-radius: 16px;
+    width: min(92vw, 640px); max-height: 88vh; overflow-y: auto;
+    padding: 16px 18px; box-sizing: border-box; border: 2px solid rgba(255,255,255,0.25);
+    touch-action: pan-y;
+  }
+  #bagHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #bagHead h2 { margin: 0; font-size: 22px; }
+  #bagClose {
+    width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4); color: #fff; font-size: 22px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .section { margin-top: 12px; }
+  .section h3 { margin: 0 0 8px; font-size: 15px; color: #bbb; text-transform: uppercase; letter-spacing: 1px; }
+  #items { display: flex; gap: 10px; flex-wrap: wrap; }
+  .item {
+    min-width: 82px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.1);
+    text-align: center; font-size: 15px;
+  }
+  .item b { display: block; font-size: 24px; margin-top: 2px; }
+  .item.zero { opacity: 0.4; }
+  .recipe {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.08); margin-bottom: 8px;
+  }
+  .recipe .name { font-size: 17px; font-weight: bold; }
+  .recipe .need { font-size: 14px; color: #ccc; margin-top: 2px; }
+  .recipe .need .ok { color: #7fe38a; }
+  .recipe .need .no { color: #ff8a8a; }
+  .craftBtn {
+    padding: 12px 18px; border-radius: 10px; border: none; font-size: 16px; font-weight: bold;
+    background: #3aa0ff; color: #fff; cursor: pointer; min-width: 84px; touch-action: manipulation;
+  }
+  .craftBtn:disabled { background: #555; color: #999; cursor: default; }
   #touchUI { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 5; }
   #stickBase {
     position: absolute; left: 24px; bottom: 28px; width: 130px; height: 130px;
@@ -37,11 +97,16 @@
     background: rgba(255,255,255,0.22); border: 2px solid rgba(255,255,255,0.5);
     color: #fff; font-size: 14px; font-weight: bold;
     display: flex; align-items: center; justify-content: center;
-    pointer-events: auto; touch-action: none;
+    pointer-events: auto; touch-action: none; text-align: center;
   }
   .btn.active { background: rgba(255,255,255,0.5); }
   #btnJump { right: 26px; bottom: 40px; }
   #btnRun { right: 26px; bottom: 126px; width: 62px; height: 62px; }
+  #btnAct {
+    right: 120px; bottom: 70px; width: 84px; height: 84px;
+    background: rgba(255,170,40,0.45); border-color: rgba(255,210,120,0.9);
+    display: none;
+  }
 </style>
 </head>
 <body>
@@ -51,11 +116,32 @@
   <p id="help"></p>
 </div>
 <div id="cross"></div>
+<div id="prompt"></div>
+<div id="toast"></div>
+<div id="btnBag">CANTA</div>
+
+<div id="bag">
+  <div id="bagBox">
+    <div id="bagHead">
+      <h2>Canta</h2>
+      <div id="bagClose">X</div>
+    </div>
+    <div class="section">
+      <h3>Esyalar</h3>
+      <div id="items"></div>
+    </div>
+    <div class="section">
+      <h3>Uretim</h3>
+      <div id="recipes"></div>
+    </div>
+  </div>
+</div>
 
 <div id="touchUI">
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="btnRun" class="btn">KOS</div>
   <div id="btnJump" class="btn">ZIPLA</div>
+  <div id="btnAct" class="btn">TOPLA</div>
 </div>
 
 <script type="importmap">
@@ -134,11 +220,16 @@ sea.rotation.x = -Math.PI / 2;
 sea.position.y = -0.2;
 scene.add(sea);
 
-// ---------- Agaclar ve kayalar ----------
+// ---------- Dunya nesneleri ----------
 const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
 const leafMat = new THREE.MeshLambertMaterial({ color: 0x2f7d32 });
 const rockMat = new THREE.MeshLambertMaterial({ color: 0x8a8a8a });
+const pebbleMat = new THREE.MeshLambertMaterial({ color: 0xb5b5b5 });
+const bushMat = new THREE.MeshLambertMaterial({ color: 0x3f8f35 });
+const twigMat = new THREE.MeshLambertMaterial({ color: 0x7a5230 });
+
 const obstacles = [];
+const pickups = [];
 
 function addTree(x, z) {
   const h = heightAt(x, z);
@@ -157,7 +248,9 @@ function addTree(x, z) {
   }
   tree.position.set(x, h, z);
   scene.add(tree);
-  obstacles.push({ x, z, r: 0.8 });
+  const obstacle = { x, z, r: 0.8 };
+  obstacles.push(obstacle);
+  pickups.push({ type: 'tree', x, z, mesh: tree, obstacle, reach: 4.4, aimY: h + 1.8 });
 }
 
 function addRock(x, z) {
@@ -173,6 +266,38 @@ function addRock(x, z) {
   obstacles.push({ x, z, r: size * 0.9 });
 }
 
+function addBush(x, z) {
+  const h = heightAt(x, z);
+  const bush = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 + Math.random() * 0.25, 0), bushMat);
+    blob.position.set((Math.random() - 0.5) * 0.7, 0.45 + Math.random() * 0.25, (Math.random() - 0.5) * 0.7);
+    blob.castShadow = true;
+    bush.add(blob);
+  }
+  for (let i = 0; i < 4; i++) {
+    const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.9, 5), twigMat);
+    twig.position.set((Math.random() - 0.5) * 0.9, 0.7, (Math.random() - 0.5) * 0.9);
+    twig.rotation.set((Math.random() - 0.5) * 0.9, 0, (Math.random() - 0.5) * 0.9);
+    bush.add(twig);
+  }
+  bush.position.set(x, h, z);
+  scene.add(bush);
+  pickups.push({ type: 'bush', x, z, mesh: bush, reach: 3.2, aimY: h + 0.6 });
+}
+
+function addPebble(x, z) {
+  const h = heightAt(x, z);
+  const size = 0.12 + Math.random() * 0.08;
+  const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), pebbleMat);
+  pebble.position.set(x, h + size * 0.6, z);
+  pebble.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+  pebble.scale.y = 0.6;
+  pebble.castShadow = true;
+  scene.add(pebble);
+  pickups.push({ type: 'pebble', x, z, mesh: pebble, reach: 3.0, aimY: h + 0.15 });
+}
+
 function randomLandPoint(minH) {
   for (let tries = 0; tries < 100; tries++) {
     const a = Math.random() * Math.PI * 2;
@@ -185,6 +310,117 @@ function randomLandPoint(minH) {
 
 for (let i = 0; i < 70; i++) { const [x, z] = randomLandPoint(1.3); addTree(x, z); }
 for (let i = 0; i < 30; i++) { const [x, z] = randomLandPoint(0.5); addRock(x, z); }
+for (let i = 0; i < 45; i++) { const [x, z] = randomLandPoint(0.9); addBush(x, z); }
+for (let i = 0; i < 70; i++) { const [x, z] = randomLandPoint(0.5); addPebble(x, z); }
+
+for (let i = 0; i < 3; i++) {
+  const a = Math.random() * Math.PI * 2, d = 5 + Math.random() * 4;
+  addBush(Math.cos(a) * d, Math.sin(a) * d);
+}
+for (let i = 0; i < 4; i++) {
+  const a = Math.random() * Math.PI * 2, d = 4 + Math.random() * 5;
+  addPebble(Math.cos(a) * d, Math.sin(a) * d);
+}
+
+// ---------- Envanter ----------
+const inventory = { stick: 0, stone: 0, wood: 0 };
+const tools = { axe: false };
+
+const ITEM_NAMES = { stick: 'Cubuk', stone: 'Tas', wood: 'Odun' };
+
+// Tarifler: yeni bir sey eklemek icin buraya bir satir eklemek yeter
+const RECIPES = [
+  {
+    id: 'axe',
+    name: 'Tas Balta',
+    cost: { stick: 1, stone: 1 },
+    once: true,                       // bir kez yapilir
+    done: () => tools.axe,
+    make: () => { tools.axe = true; }
+  }
+];
+
+// ---------- Arayuz ----------
+const promptEl = document.getElementById('prompt');
+const toastEl = document.getElementById('toast');
+const btnAct = document.getElementById('btnAct');
+const btnBag = document.getElementById('btnBag');
+const bagEl = document.getElementById('bag');
+const itemsEl = document.getElementById('items');
+const recipesEl = document.getElementById('recipes');
+const bagClose = document.getElementById('bagClose');
+let toastTimer = null;
+let bagOpen = false;
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.style.opacity = 1;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.style.opacity = 0, 1500);
+}
+
+function canCraft(r) {
+  if (r.once && r.done()) return false;
+  for (const k in r.cost) if (inventory[k] < r.cost[k]) return false;
+  return true;
+}
+
+function renderBag() {
+  // esyalar
+  let html = '';
+  for (const k in ITEM_NAMES) {
+    html += '<div class="item' + (inventory[k] === 0 ? ' zero' : '') + '">' + ITEM_NAMES[k] + '<b>' + inventory[k] + '</b></div>';
+  }
+  html += '<div class="item' + (tools.axe ? '' : ' zero') + '">Balta<b>' + (tools.axe ? 'var' : 'yok') + '</b></div>';
+  itemsEl.innerHTML = html;
+
+  // tarifler
+  recipesEl.innerHTML = '';
+  for (const r of RECIPES) {
+    const row = document.createElement('div');
+    row.className = 'recipe';
+    let need = '';
+    for (const k in r.cost) {
+      const ok = inventory[k] >= r.cost[k];
+      need += '<span class="' + (ok ? 'ok' : 'no') + '">' + r.cost[k] + ' ' + ITEM_NAMES[k].toLowerCase() + ' (' + inventory[k] + ')</span> ';
+    }
+    const left = document.createElement('div');
+    left.innerHTML = '<div class="name">' + r.name + '</div><div class="need">' + need + '</div>';
+    const btn = document.createElement('button');
+    btn.className = 'craftBtn';
+    if (r.once && r.done()) { btn.textContent = 'Yapildi'; btn.disabled = true; }
+    else { btn.textContent = 'YAP'; btn.disabled = !canCraft(r); }
+    btn.addEventListener('click', () => craft(r));
+    row.appendChild(left);
+    row.appendChild(btn);
+    recipesEl.appendChild(row);
+  }
+}
+
+function craft(r) {
+  if (!canCraft(r)) { toast('Malzeme yetmiyor.'); return; }
+  for (const k in r.cost) inventory[k] -= r.cost[k];
+  r.make();
+  toast(r.name + ' yaptin!');
+  renderBag();
+}
+
+function openBag() {
+  bagOpen = true;
+  renderBag();
+  bagEl.style.display = 'flex';
+  input.moveX = 0; input.moveZ = 0; input.run = false; input.jump = false;
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+function closeBag() {
+  bagOpen = false;
+  bagEl.style.display = 'none';
+  if (!isTouch) renderer.domElement.requestPointerLock();
+}
+function toggleBag() { bagOpen ? closeBag() : openBag(); }
+
+btnBag.addEventListener('click', toggleBag);
+bagClose.addEventListener('click', closeBag);
 
 // ---------- Girdi durumu ----------
 const keys = {};
@@ -195,25 +431,95 @@ const info = document.getElementById('info');
 const cross = document.getElementById('cross');
 const touchUI = document.getElementById('touchUI');
 document.getElementById('help').textContent = isTouch
-  ? 'Sol alttaki joystick: yuru | Ekranin sag tarafini surukle: etrafa bak | Butonlar: kos ve zipla'
-  : 'W A S D: yuru | Shift: kos | Bosluk: zipla | Fare: etrafa bak | Esc: duraklat';
+  ? 'Joystick: yuru | Sag tarafi surukle: bak | Cali ve tas topla | CANTA dugmesinden balta yap, sonra agac kes'
+  : 'W A S D: yuru | Shift: kos | Bosluk: zipla | Fare: bak | E veya tikla: topla | I: canta | Esc: duraklat';
+
+// ---------- Etkilesim ----------
+const camDir = new THREE.Vector3();
+let target = null;
+
+function findTarget() {
+  camera.getWorldDirection(camDir);
+  let best = null, bestScore = 0.72;
+  for (const p of pickups) {
+    const dx = p.x - player.x, dz = p.z - player.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > p.reach) continue;
+    const dy = p.aimY - player.y;
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const dot = (dx * camDir.x + dy * camDir.y + dz * camDir.z) / len;
+    const need = p.type === 'pebble' ? 0.72 : 0.80;
+    if (dot > need && dot > bestScore) { best = p; bestScore = dot; }
+  }
+  return best;
+}
+
+function removePickup(p) {
+  scene.remove(p.mesh);
+  if (p.obstacle) {
+    const oi = obstacles.indexOf(p.obstacle);
+    if (oi >= 0) obstacles.splice(oi, 1);
+  }
+  const pi = pickups.indexOf(p);
+  if (pi >= 0) pickups.splice(pi, 1);
+}
+
+function interact() {
+  if (bagOpen || !target) return;
+  const p = target;
+  if (p.type === 'pebble') {
+    removePickup(p);
+    inventory.stone += 1;
+    toast('+1 tas');
+  } else if (p.type === 'bush') {
+    removePickup(p);
+    const n = 1 + Math.floor(Math.random() * 2);
+    inventory.stick += n;
+    toast('+' + n + ' cubuk');
+  } else if (p.type === 'tree') {
+    if (!tools.axe) {
+      toast('Baltan yok! Cantadan balta yap.');
+      return;
+    }
+    removePickup(p);
+    const n = 2 + Math.floor(Math.random() * 2);
+    inventory.wood += n;
+    toast('+' + n + ' odun');
+  }
+  target = null;
+}
 
 // ---------- Bilgisayar kontrolleri ----------
-addEventListener('keydown', e => keys[e.code] = true);
+addEventListener('keydown', e => {
+  if (e.code === 'KeyI') { if (!info || info.style.display === 'none') toggleBag(); return; }
+  if (bagOpen) return;
+  keys[e.code] = true;
+  if (e.code === 'KeyE') interact();
+});
 addEventListener('keyup', e => keys[e.code] = false);
 
 if (!isTouch) {
   info.addEventListener('click', () => renderer.domElement.requestPointerLock());
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === renderer.domElement;
-    info.style.display = locked ? 'none' : 'flex';
-    cross.style.display = locked ? 'block' : 'none';
+    if (locked) {
+      info.style.display = 'none';
+      cross.style.display = 'block';
+      btnBag.style.display = 'flex';
+    } else if (!bagOpen) {
+      info.style.display = 'flex';
+      cross.style.display = 'none';
+      btnBag.style.display = 'none';
+    }
   });
   addEventListener('mousemove', e => {
     if (document.pointerLockElement !== renderer.domElement) return;
     yaw -= e.movementX * 0.0022;
     pitch -= e.movementY * 0.0022;
     pitch = Math.max(-1.5, Math.min(1.5, pitch));
+  });
+  addEventListener('mousedown', () => {
+    if (document.pointerLockElement === renderer.domElement) interact();
   });
 }
 
@@ -223,7 +529,7 @@ if (isTouch) {
     info.style.display = 'none';
     touchUI.style.display = 'block';
     cross.style.display = 'block';
-    // tam ekran dene (olmazsa sorun degil)
+    btnBag.style.display = 'flex';
     const el = document.documentElement;
     if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
     else if (el.webkitRequestFullscreen) { try { el.webkitRequestFullscreen(); } catch (e) {} }
@@ -232,7 +538,6 @@ if (isTouch) {
   info.addEventListener('touchend', e => { e.preventDefault(); startGame(); });
   info.addEventListener('click', startGame);
 
-  // Joystick
   const base = document.getElementById('stickBase');
   const knob = document.getElementById('stickKnob');
   let stickId = null;
@@ -269,7 +574,6 @@ if (isTouch) {
   base.addEventListener('touchend', endHandler);
   base.addEventListener('touchcancel', endHandler);
 
-  // Butonlar
   function bindButton(id, onDown, onUp) {
     const el = document.getElementById(id);
     el.addEventListener('touchstart', e => { e.preventDefault(); el.classList.add('active'); onDown(); }, { passive: false });
@@ -279,8 +583,8 @@ if (isTouch) {
   }
   bindButton('btnJump', () => input.jump = true, () => input.jump = false);
   bindButton('btnRun', () => input.run = true, () => input.run = false);
+  bindButton('btnAct', () => interact(), () => {});
 
-  // Bakis: ekranin sag yarisini surukle
   let lookId = null, lastX = 0, lastY = 0;
   const canvas = renderer.domElement;
   canvas.addEventListener('touchstart', e => {
@@ -307,9 +611,11 @@ if (isTouch) {
   canvas.addEventListener('touchend', lookEnd);
   canvas.addEventListener('touchcancel', lookEnd);
 
-  // Sayfa kaymasini ve yakinlastirmayi engelle
+  // canta menusu disinda sayfa kaymasini engelle
   document.addEventListener('gesturestart', e => e.preventDefault());
-  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => {
+    if (!bagOpen) e.preventDefault();
+  }, { passive: false });
 }
 
 // ---------- Oyuncu ----------
@@ -317,18 +623,20 @@ const EYE = 1.7;
 const player = { x: 0, z: 0, vy: 0, y: heightAt(0, 0) + EYE, onGround: true };
 
 function update(dt) {
-  // klavye ve dokunmatik girdilerini birlestir
-  let mx = input.moveX, mz = input.moveZ;
-  if (keys['KeyW']) mz -= 1;
-  if (keys['KeyS']) mz += 1;
-  if (keys['KeyA']) mx -= 1;
-  if (keys['KeyD']) mx += 1;
+  let mx = 0, mz = 0, running = false, wantJump = false;
+  if (!bagOpen) {
+    mx = input.moveX; mz = input.moveZ;
+    if (keys['KeyW']) mz -= 1;
+    if (keys['KeyS']) mz += 1;
+    if (keys['KeyA']) mx -= 1;
+    if (keys['KeyD']) mx += 1;
+    running = input.run || keys['ShiftLeft'] || keys['ShiftRight'];
+    wantJump = keys['Space'] || input.jump;
+  }
   const len = Math.hypot(mx, mz);
   if (len > 1) { mx /= len; mz /= len; }
 
-  const running = input.run || keys['ShiftLeft'] || keys['ShiftRight'];
   const speed = running ? 9 : 5;
-
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   const dx = (mx * cos + mz * sin) * speed * dt;
   const dz = (-mx * sin + mz * cos) * speed * dt;
@@ -348,7 +656,7 @@ function update(dt) {
   if (heightAt(nx, nz) > -0.9) { player.x = nx; player.z = nz; }
 
   const ground = heightAt(player.x, player.z) + EYE;
-  if ((keys['Space'] || input.jump) && player.onGround) { player.vy = 6.5; player.onGround = false; }
+  if (wantJump && player.onGround) { player.vy = 6.5; player.onGround = false; }
   player.vy -= 18 * dt;
   player.y += player.vy * dt;
   if (player.y <= ground) { player.y = ground; player.vy = 0; player.onGround = true; }
@@ -357,6 +665,23 @@ function update(dt) {
   camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
+  camera.updateMatrixWorld();
+
+  target = bagOpen ? null : findTarget();
+  if (target) {
+    let msg;
+    if (target.type === 'pebble') msg = isTouch ? 'TOPLA: tas' : 'E veya tikla: tas topla';
+    else if (target.type === 'bush') msg = isTouch ? 'TOPLA: cubuk' : 'E veya tikla: cubuk topla';
+    else msg = tools.axe
+      ? (isTouch ? 'TOPLA: agac kes' : 'E veya tikla: agac kes')
+      : 'Agac kesmek icin balta lazim (Canta)';
+    promptEl.textContent = msg;
+    promptEl.style.display = 'block';
+    if (isTouch) btnAct.style.display = 'flex';
+  } else {
+    promptEl.style.display = 'none';
+    if (isTouch) btnAct.style.display = 'none';
+  }
 }
 
 // ---------- Dongu ----------
